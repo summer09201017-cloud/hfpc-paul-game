@@ -90,6 +90,22 @@ export default function SetupScreen({ journeys, onStart }) {
           {sel.scoreLabel}」。大家都走完旅程後，「{sel.scoreLabel}」最高的人獲勝（答對問答、把握事件才是關鍵，不是比誰先到）！
         </div>
 
+        {/* 🏷 改版簡歷(VT2 0916):彈窗本體在 index.html(右下角版本徽章那一段之後),
+            這裡只放開它的鈕 —— 徽章維持 pointer-events:none,不拿它當按鈕。 */}
+        <div style={{ marginTop: 10, textAlign: 'center' }}>
+          <button
+            type="button"
+            onClick={() => window.__openVersionSheet?.()}
+            style={{
+              font: 'inherit', fontSize: '.82rem', lineHeight: 1.2, padding: '.5rem 1rem', minHeight: 40,
+              color: 'inherit', background: 'transparent', border: '1px solid currentColor',
+              borderRadius: 999, opacity: 0.65, cursor: 'pointer',
+            }}
+          >
+            🏷️ 改版簡歷・看看前幾版做了什麼
+          </button>
+        </div>
+
         <button className="btn btn--primary setup__start" onClick={start}>
           開始旅程 🚢
         </button>

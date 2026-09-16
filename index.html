@@ -86,6 +86,92 @@
 <!-- 🏷️ 版號徽章(0820):%%BUILD%% 由 vite 建置時烙入(vite.config.js stamp 插件),
      被 workbox 預快取 ⇒ 顯示的就是這台裝置執行中的建置。pointer-events:none 不擋任何操作。 -->
 <div id="appVerBadge" style="position:fixed;right:6px;bottom:4px;font-size:11px;line-height:1;opacity:.55;z-index:2147483000;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-family:system-ui,sans-serif">🏷️ 版本 建置 %%BUILD%%(這台裝置實際執行中的版本)</div>
+<!-- 🏷 改版簡歷(VT2 2026-09-16 補齊 game-must-haves ⑦ 的下半件)。
+     徽章只回答「我開到哪一版」,這一份回答「每一版做了什麼」——寫給家長與老師看。
+     ★ 徽章維持 pointer-events:none(標籤不是按鈕);簡歷從選單那顆鈕開。
+     ★ 改版時在 APP_VERSIONS 最前面插一筆就好。 -->
+<style>#appVerSheet[hidden]{display:none!important}</style>
+<div id="appVerSheet" hidden style="position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,'Noto Sans TC',sans-serif">
+  <div style="max-width:460px;width:100%;max-height:72vh;overflow-y:auto;background:#101a33;border:1px solid #33407a;border-radius:12px;padding:16px 18px;color:#e8ecff;box-shadow:0 18px 50px rgba(0,0,0,.45)">
+    <h3 style="margin:0 0 4px;font-size:16px">🏷️ 改版簡歷</h3>
+    <p style="margin:0 0 10px;font-size:12px;line-height:1.6;color:#a9b4e0">每一版新增了什麼,白話寫給家長與老師看。前幾版都列在下面,最新的在最上面。</p>
+    <ol id="appVerList" style="margin:0;padding-left:18px;font-size:13px;line-height:1.85"></ol>
+    <button type="button" id="appVerClose" style="margin-top:14px;width:100%;min-height:44px;font:inherit;color:#e8ecff;background:#2a356b;border:1px solid #3a4a8b;border-radius:8px;cursor:pointer">關閉</button>
+  </div>
+</div>
+<script>
+(function () {
+  // 最新的放最前面。改版只要在這裡插一筆。
+  var APP_VERSIONS = [
+    {
+      "v": "2026-09-16 這一版",
+      "d": "2026-09-16",
+      "t": "開始畫面多一顆「🏷️ 改版簡歷」鈕,點開就看得到每一版做了什麼。以前畫面右下角只看得到建置時間,卻看不到那一版新增了什麼。"
+    },
+    {
+      "v": "2026-08-20",
+      "d": "2026-08-20",
+      "t": "畫面右下角開始顯示版本(這裡顯示的是這台裝置實際跑的那一次建置時間,不會說謊),十秒後自動淡掉不擋畫面。"
+    },
+    {
+      "v": "2026-08-17",
+      "d": "2026-08-17",
+      "t": "搬到新的主機(舊網址會自動轉過來),載入更快;遊玩次數與停留時間的匿名統計在新舊網址都算得到,老師可以知道孩子真的玩了哪幾關。"
+    },
+    {
+      "v": "2026-07-25",
+      "d": "2026-07-25",
+      "t": "加上「← 返回大廳」鈕,孩子玩完可以自己回到大廳,不用按瀏覽器的上一頁。"
+    },
+    {
+      "v": "2026-07-10",
+      "d": "2026-07-10",
+      "t": "運動關大改:棒球加了九宮格好球帶、五種球路、主審視角,還多了「你投阿福打」的投球挑戰;籃球、足球的每隊人數改成可以自己輸入(2 到 7 人);另外新增花式撞球(真的會算物理的入袋)。場邊小人也都有臉了。"
+    },
+    {
+      "v": "2026-07-09",
+      "d": "2026-07-09",
+      "t": "新增世界盃足球賽(回合制彈射全場)、雅各的斑點羊、基甸的應許卷軸、寶石記憶挑戰與「名字的意思」問答、拾穗斜線消消樂。"
+    },
+    {
+      "v": "2026-07-06 到 07-08",
+      "d": "2026-07-08",
+      "t": "一週之內新增十幾種新玩法:嗎哪收取、活石蓋聖殿、基甸拆祭壇、尼希米守望(塔防)、以斯拉護送、摩西的籃子(順流漂流閃避)、約瑟的彩衣(滑塊拼圖)、好牧人尋羊(迷宮尋路)、撒母耳聽呼喚(記憶序列,最後一輪要純靠聽)、擒拿小狐狸、護住好種子、各從其類動物歸艙、失錢找物、好管家、胸牌寶石歸位、趕羊入圈、射門練習。"
+    },
+    {
+      "v": "2026-07-04 到 07-05",
+      "d": "2026-07-05",
+      "t": "「耶穌生平之旅」整條旅程做起來(牧師核准的設計):曠野試探、五餅二魚分餅、好撒馬利亞人卡片關、水面行走、客西馬尼警醒(「撐住不睡」)、各各他與空墳墓五幕終局。朗讀也大改:破音字字典、斷句抑揚、章節唸國字,加上預錄的真人般語音。"
+    }
+  ];
+  var sheet = document.getElementById('appVerSheet');
+  var list = document.getElementById('appVerList');
+  var closeBtn = document.getElementById('appVerClose');
+  if (!sheet || !list || !closeBtn) return;
+  var esc = function (x) {
+    return String(x).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+  };
+  list.innerHTML = APP_VERSIONS.map(function (r) {
+    return '<li style="margin-bottom:.5em"><b>' + esc(r.v) + '</b>(' + esc(r.d) + '):' + esc(r.t) + '</li>';
+  }).join('');
+  function openSheet() { sheet.hidden = false; }
+  function shutSheet() { sheet.hidden = true; }
+  window.__openVersionSheet = openSheet;
+  window.__appVersion = APP_VERSIONS[0].v + '(' + APP_VERSIONS[0].d + ')';
+  // ★ 開簡歷那顆鈕**不一定在本段程式之前**就被解析完(--trigger=fixed 的 anchor 常在徽章後面)。
+  //   直接 getElementById 會拿到 null,鈕就變成按了沒反應——而且靜態檢查全綠、截圖也看不出來。
+  //   ⇒ 還在解析中就等 DOMContentLoaded 再綁。
+  function bindOpener() {
+    var b = document.getElementById('appVerOpen');
+    if (b) b.addEventListener('click', openSheet);
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', bindOpener);
+  else bindOpener();
+  closeBtn.addEventListener('click', shutSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) shutSheet(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) shutSheet(); });
+})();
+</script>
     <script>
       /* 🏷️ appVerBadgeFade（0828）：版號徽章是 position:fixed 在右下角，實測會蓋住大廳卡片、
          遊戲的「難度 / 開始比賽」按鈕——pointer-events:none 只讓「點擊」穿過去，字還是被蓋著。
