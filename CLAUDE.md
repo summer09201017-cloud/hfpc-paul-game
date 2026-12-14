@@ -2,27 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> ## ⭐ 最新現況(2026-07-09 晚,接手先讀;完整交接見 `讀我-HANDOFF.txt` 最上 ★段)
-> **50 引擎 / 52 bat / npm test 168 綠**(feat/baseball 分支上;main 為 47 引擎/165 綠)。
-> - ✅ 已併 main:PR #82(gideon 壇石加難)、#83(⚽ football 世界盃實況版)。
-> - 🟡 開著等使用者併:**#84**(🏀 hoopshot 投籃大賽 + basketball 世界盃籃球賽)、**#85**(⚾ baseball 棒球打擊王 + football/basketball 加 **Q/Shift 切換球員+隊友被堵回傳**;疊在 #84 上,先併 #84)。都無經文免送審、Playwright 驗過。
-> - 🔨 第一優先待做:**棒球打擊王大改**——主審視角(球由遠而近)、分好壞球/保送、時機窗放寬、界外球也打飛出去(`src/minigames/baseball/game.js`)。
-> - ⚠ 新運動關程式在 feat 分支:main 看不到 hoopshot/basketball/baseball 資料夾與 play bat 是正常的,`git checkout feat/baseball` 才有。
-> - 大廳(hfpc-bible-games)本輪:首頁瘦身 49→23 卡(五書卷主題合輯)+合輯卡自動關數,**sw v38**。
+> 🗄 2026-12-15 人工整理(讀過整份):15 處、23 行舊「最新現況」快照(日期 2026-06-17~2026-07-10,多數已完工或與下方引擎總覽表/roadmap.md 重複)逐字搬到 `docs/archive/CLAUDE-歸檔-2026-12-15.md`(git log 亦可考);規則、神學守法、待牧者審核旗標都還在,長的只留一兩句並註明「全文見歸檔 1215-§n」。
+
 > - 🔒 鐵則:凡動 .jsx 一定 `npm run build`(check-jsx 只擋語法);運動關 AI 一律「阿福教練」擬人頭像成套。
 > - 🔒 鐵則(2026-07-10 使用者拍板):**所有 Canvas 人物預設都要有眼睛、表情、嘴巴**——投手/打者/NPC/對手全部,遠景小人也要(點眼+短嘴線),表情跟狀態反應(專注/驚訝/開心/懊惱)。活範例:baseball 投手與打者。
 
-> ✅ **已修(2026-06-23):地圖「拖曳整片變海藍 / 縮放整頁變白」** —— 真因不是特定顯卡,而是**所有大富翁地圖共用的 Board 渲染**:
-> ① 海是一個 `preserveAspectRatio="none"` 被拉伸成超大的 SVG `<rect fill:#acd3e0>`;② 平移用每幀改 `left/top`,強制把這張巨大 SVG **每幀重新點陣化** → 超過 GPU 紋理上限 → 整片變海藍(白是縮放時同因)。在 PC Chrome + 手機 + 任何地圖、只要拖曳就會犯(不需放大),故與顯卡無關。
-> **修法**(`MapBackground.jsx` / `Board.jsx` / `styles.css`):海改成 `.board` 的 **CSS `background:#acd3e0`**(純色背景零點陣成本、移除 SVG 大 rect);平移改用 **`transform: translate3d`**(只在合成器移動、不重繪),縮放仍走 width/height %。實機驗收:地圖正常、拖曳平移正常、不再變色。心法見 skill `gpu-safe-rendering`(本案是它的活範例)。
-> 本輪也做:3D 骰子→2D(`DicePanel.jsx`)、`sync:paulsilas`、保羅西拉嵌入同步最新版。
+> ⚠ 地圖渲染鐵則(2026-06-23 修好的坑,別走回頭路):海一律 `.board` 的 CSS `background:#acd3e0`(不可用被拉伸的大 SVG `<rect>`,會整片變海藍/縮放變白,與顯卡無關);平移一律 `transform: translate3d`(不可逐幀改 `left/top`)。心法見 skill `gpu-safe-rendering`(本案是它的活範例)。
 
-> ✝️ **耶穌生平之旅 7 關已接 6 關(2026-07-05,PR #55-58 全併已上線)**:①`?demo=wilderness`(卡片配對)⑤`?demo=goodSamaritan`(卡片抉擇)⑥`?demo=gethsemane`(撐住不睡新引擎,守「撐住≠改寫聖經」)⑦`?demo=jesusFinale`(五幕終局,剪影不見血)。**只剩④水面行走——使用者拍板跨 repo 嵌彼得走海(照 paulsilas 前例)**。題庫送審清單=docs/耶穌旅程-題庫送審-2026-07-05.html,過審才點大廳卡。
-> 🔊 **朗讀鐵則(2026-07-05 牧者定案,絕不可違)**:**不准機器聲**——固定句子一律 `speakScripture(text,{ref})`(mp3 優先),絕不用 `speakText`;新關卡**同一輪**把句子烤進 scripts/tts-verses.json(合輯 `/tts-bake` 一鍵)。現況:manifest 27 句曉臻、precache 39 entries;spokenRef 有書卷縮寫→全名表。⚠ gen-tts 的 manifest 是**累加式**,刪句要修剪孤兒(見 /tts-bake)。
-> ✝️ **耶穌生平之旅骨架上線(2026-07-04,`?journey=jesus`,牧師已核准設計+定調六項)**:21 站聖地 gen-map 棋盤(伯利恆→加利利→耶路撒冷),玩家=無名門徒「你」、耶穌永不受操控;②平靜風浪已接約拿暴風雨引擎(cast:false);①③④⑤⑥⑦先用問答撐住、待接(清單見 journey-jesus.json `_note`;⑥客西馬尼=牧師拍板要做「撐住不睡」,守「撐住≠改寫聖經」神學守法,見 bible-journey-planner references/耶穌生平-設計.md)。題庫全部待牧者審核;**大廳卡片照核准順序等全部關卡接上才點亮**。
-> 🥁 **節奏家族補完(2026-07-04):`?demo=davidharp` 大衛彈琴(GuitarHero 型透視琴弦,撒上16,愁煩條)、`?demo=miriam` 米利暗擊鼓(太鼓型單軌雙打點:紅拍鼓 F/J、藍搖鈴 D/K;觸控拍鈴鼓中間=鼓/旁邊=鈴;出15:20-21 慶祝關不會輸)** —— 加上 FNF 三站與 psalm100,四子型全有活範例(見 skill rhythm-beat-minigame)。長條規則(psalm100/davidharp):按頭=開始、撐到尾=命中、放早=斷。
-> 🎹 **新機制(2026-07-03):`?demo=psalm100` 讚美琴鍵** —— 系列第一個 **4K 下落式節奏關(VSRG)**(`src/minigames/psalm100/`,自成一體引擎,sync:jonah 不碰):四欄琴鍵落下,判定線=「稱謝之門」(詩 100:4),DFJK/方向鍵/多點觸控,單點+長條(按住),年齡三檔(幼稚園長條退化成單點)。★設計:旋律照譜面排程播、漏按歌不斷——歌是神的,按對是「加入讚美」;不會輸,星等看命中率。原創 84BPM 五聲音階曲,經文已過 cuv 核對,how/win 文案標待牧者審核。
-> 📌 **現況速覽（2026-06-17，全部已併 main 並自動部署）**：線上 = 七旅程 + 多個單獨可玩的 `?demo=`：
+> ✝️ **耶穌生平之旅(`?journey=jesus`)7 關已全部接上**(含跨 repo 嵌入 `petersea` 水面行走;見 `src/data/journey-jesus.json` 的 `_note`);客西馬尼關守「撐住≠改寫聖經」神學守法(設計稿:skill `bible-journey-planner` `references/耶穌生平-設計.md`)。⚠ 題庫與教導文案**全部待牧者審核**,過審才算定案。
+> 🔊 **朗讀鐵則(2026-07-05 牧者定案,絕不可違)**:**不准機器聲**——固定句子一律 `speakScripture(text,{ref})`(mp3 優先),絕不用 `speakText`;新關卡**同一輪**把句子烤進 scripts/tts-verses.json(合輯 `/tts-bake` 一鍵)。⚠ gen-tts 的 manifest 是**累加式**,刪句要修剪孤兒(見 /tts-bake)。
+> 🎹 **psalm100(讚美琴鍵,系列首個 4K 下落式節奏 VSRG)設計守則**:旋律照譜面排程播放、漏按歌不斷——歌是神的,按對是「加入讚美」,不會輸,星等只看命中率。⚠ how/win 文案待牧者審核。
+> 📌 **可單獨玩的 `?demo=` 路由(2026-06-17 這一批;完整且最新的引擎/路由總表見下方「引擎總覽」)**:
 > 動作關 `?demo=sling`（大衛甩石）/ `elijah-action`（盼望·以利亞，遇天使後**跳吃空中餅水**回體力）/
 > `cornelius-action`（福音跑酷）/ `saul-action`（大光跑酷）/ `jehoshaphat-action`（**聖歌·約沙法,戰爭關已搬進 paul**，敵軍放大有表情）/
 > `arkpairs`（挪亞配對,難度旋鈕+星等）/ `arkbuild`（挪亞蓋舟）/ `redsea`（紅海）；
@@ -30,12 +20,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > 入口分派在 `src/main.jsx`（`SlingDemo`/`ElijahDemo`/`RedSeaDemo`/`CorneliusActionDemo`/`SaulActionDemo`/`JehoshaphatActionDemo`/`ArkPairsDemo`/`ArkBuildDemo`/`CardDemo`）。
 > 🖥️ **動作關手機全螢幕已一條龍處理**（16:9 取最大框、遊玩時隱藏標題列讓遊戲最大、⛶ 全螢幕鈕 + 暫停鈕、開場框可捲動不被切、挖孔安全區鋪暖底）——
 > 走 `MiniGameModal` 的 `fill` 參數 + `.carddemo--game`/`.carddemo--playing`；心法見 skill **`embed-fullscreen-fit`**（debug 「黑邊/不夠大/沒暫停鈕/開場框被切」先讀它）。
-> ⚔️ **戰爭關永久家 = 本 repo(2026-07-05 全數到齊)**:聖歌 `?demo=jehoshaphat-action`、紅海 `?demo=redsea`、**摩西 `?demo=moses-action`、巴蘭 `?demo=balaam-action`(07-05 搬入,L7/L10)**——四關都住 paul 自動部署,大廳卡改指 paul 後 `hfpc-war-games`(手動 B 站)可退役。
-> 🚢 **挪亞記大富翁已上線（2026-06-18）**：`?journey=noah`（14 站手繪洪水板 + arkbuild/arkpairs 闖關站 + 🌈 noahCovenant 五幕卡片終局關）。`?journey=` 深連結預選已修好（之前 SetupScreen 沒讀、大廳連結都落在保羅）。
-> 🏆 **通關獎狀（2026-06-18 晚，PR #39）**：結束畫面每位玩家可下載一張 PNG 獎狀（`src/certificate.js`，純 Canvas、零美術檔、可離線/列印）；任何旅程通用（帶旅程名/頭銜/分數/日期）。
-> 📐 **桌遊內卡片關已滿版（2026-06-18 晚，PR #40）**：卡片關（`minigame.cards`）一律走 `.carddemo` 滿版（不分 `fill`）——以前桌遊內走 `.modal__overlay` 置中小框、字被擠窄（每列 ~8 字），現在跟 `?demo=`／聖歌·反轉動作版一樣寬（~21 字）、只剩一顆按鈕、右上有 ⛶；桌遊內 Canvas 關（配對/蓋舟）維持原置中彈窗。`.carddemo` 加 `z-index:60` 才蓋得住棋盤。
+> 🏆 結束畫面每位玩家可下載一張通關獎狀 PNG(`src/certificate.js`,純 Canvas、零美術檔、可離線/列印;任何旅程通用,帶旅程名/頭銜/分數/日期)。
+> 📐 卡片關(`minigame.cards`)一律走 `.carddemo` 滿版(不分 `fill`);桌遊內 Canvas 配對/蓋舟關維持原置中彈窗。`.carddemo` 須有 `z-index:60` 才蓋得住棋盤。
 > 🧰 **本 repo `.claude/` 有給開發 AI 的工具**：slash `/playtest <key>`（手機橫向截圖驗收）、agent `bible-content-reviewer`（內容送審）、hook（.bat CRLF / journey·specs 改動提醒 validate）。
-> **完整「已完成 vs 待做」+ CP 排序（含 slash/agent/hook/MCP）→ `roadmap.md` 最上方 2026-06-18 段 與 `docs/未來功能與skill點子-CP排序.md`。**
+> 完整「已完成 vs 待做」+ CP 排序(含 slash/agent/hook/MCP)見 `roadmap.md` 最上方現況段 與 `docs/未來功能與skill點子-CP排序.md`。
 
 ## What this is
 
@@ -111,7 +99,7 @@ Tile `type` is one of `start | story | event | quiz | chance | fate | challenge 
 
 **⚠️ `daniel` is the one exception to the gen-map rule:** 但以理 90% 的劇情都在巴比倫一座城，so it uses a **hand-drawn "seventy-years timeline" board** — `region-map-daniel.json` is hand-written (NOT a gen-map artifact; edit it freely) and the station `x`/`y` in `journey-daniel.json` are hand-placed (a 4-row serpentine across four dynasties). gen-map skips it entirely (it has no `buildRegion` entry); never run gen:map expecting it to manage daniel. All other journeys (including `exodus`) follow the normal generated-geography rule above. The daniel map also carries a **`decor` layer** (Babylon city silhouettes: walls/ziggurat/gardens/palace + river waves) — `MapBackground.jsx` renders any `map.decor` array of `{ d, fill?, stroke?, sw?, opacity? }` paths after the lands (backward-compatible; generated maps simply don't have it), plus `kind: "deco"` emoji labels.
 
-> **但以理 / 出埃及記的完整遊戲設計**（六關闖關表、RPG 道具表、開發順序）live in the `bible-journey-planner` skill's `references/` (但以理-設計.md / 出埃及記-設計.md); the RPG item vocabulary and per-book item tables live in `bible-rpg-items`. Current state: 旅程骨架 done (stations/quizzes/decks/titles + challenge stations reusing Jonah levels); 待做 = card-flow minigames, RPG gifts layer, reflection finales — see roadmap.md item 0.
+> **但以理 / 出埃及記的完整遊戲設計**（六關闖關表、RPG 道具表、開發順序）live in the `bible-journey-planner` skill's `references/` (但以理-設計.md / 出埃及記-設計.md); the RPG item vocabulary and per-book item tables live in `bible-rpg-items`. Current state: 旅程骨架 + card-flow minigames(danielFinale/exodusFinale)+ reflection finales 皆已完成;待做 = RPG gifts layer(目前只 journey1 有,見上方「輕 RPG 層」說明)— see roadmap.md item 0.
 
 > **目前進度（已完成 vs 真正待做）見 `roadmap.md`。** Embedded mini-games live in `src/minigames/` (see [[embed-minigame]]); challenge stations use `type: "challenge"` + `minigame` + optional `mustStop` (see [[add-challenge-station]]).
 
